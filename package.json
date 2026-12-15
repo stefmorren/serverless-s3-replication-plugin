@@ -1,11 +1,20 @@
 {
   "name": "serverless-s3-replication-plugin",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "description": "A plugin to setup replication across AWS S3 buckets",
   "scripts": {
-    "test": "standard && jest \"--coverage\" && make-coverage-badge"
+    "test": "jest",
+    "lint": "eslint src tests __mocks__",
+    "test:coverage": "jest --coverage",
+    "coverage:badge": "make-coverage-badge",
+    "check": "npm run lint && npm run typecheck && npm test",
+    "coverage:refresh": "npm run test:coverage && npm run coverage:badge",
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "node -e \"require('fs').rmSync('dist', {recursive:true, force:true})\" && tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "test:smoke": "node tests/smoke.cjs"
   },
-  "main": "src/index.js",
+  "main": "dist/index.js",
   "author": "Stef Morren",
   "license": "MIT",
   "repository": {
@@ -19,22 +28,49 @@
     "aws"
   ],
   "dependencies": {
-    "aws-sdk": "^2.1483.0",
-    "chalk": "^4.1.2"
+    "@aws-sdk/client-iam": "^3.1191.0",
+    "@aws-sdk/client-s3": "^3.1191.0",
+    "@aws-sdk/client-sts": "^3.1191.0"
   },
   "devDependencies": {
-    "jest": "^29.7.0",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.12",
+    "ajv": "^8.20.0",
+    "eslint": "^10.17.0",
+    "jest": "^30.5.2",
+    "js-yaml": "^5.6.0",
     "make-coverage-badge": "^1.2.0",
-    "standard": "^17.1.0"
-  },
-  "standard": {
-    "env": [
-      "jest"
-    ]
+    "neostandard": "^0.14.2",
+    "ts-jest": "^29.4.15",
+    "typescript": "~6.0.3"
   },
   "jest": {
     "coverageReporters": [
       "json-summary"
+    ],
+    "preset": "ts-jest",
+    "collectCoverageFrom": [
+      "src/**/*.ts",
+      "!src/types.ts"
+    ],
+    "setupFilesAfterEnv": [
+      "<rootDir>/tests/setup.ts"
     ]
+  },
+  "files": [
+    "dist",
+    "docs",
+    "examples",
+    "CONTRIBUTING.md"
+  ],
+  "types": "dist/index.d.ts",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "overrides": {
+    "glob": "^15.0.5",
+    "test-exclude": {
+      "minimatch": "^11.0.13"
+    }
   }
 }

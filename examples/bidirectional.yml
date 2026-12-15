@@ -1,0 +1,6 @@
+custom:
+  s3ReplicationPlugin:
+    bidirectionalReplicationBuckets:
+      - eu-west-1: my-bucket-jlsadjklsd-eu-west-1
+      - eu-central-1: my-bucket-jlsadjklsd-eu-central-1
+      - us-east-1: my-bucket-jlsadjklsd-us-east-1
