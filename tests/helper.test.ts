@@ -1,34 +1,4 @@
-jest.mock('aws-sdk', () => ({
-  STS: jest.fn().mockImplementation(() => {
-    return {
-      getCallerIdentity: jest.fn().mockImplementation(() => {
-        return { promise: jest.fn().mockReturnValue({ Account: 'account' }) }
-      })
-    }
-  }),
-  S3: jest.fn().mockImplementation(() => {
-    return {
-      putBucketReplication: jest.fn().mockImplementation(() => {
-        return { promise: jest.fn() }
-      }),
-      headBucket: jest.fn().mockImplementation(() => {
-        return { promise: jest.fn() }
-      })
-    }
-  }),
-  IAM: jest.fn().mockImplementation(() => {
-    return {
-      createRole: jest.fn().mockImplementation(() => {
-        return { promise: jest.fn() }
-      }),
-      putRolePolicy: jest.fn().mockImplementation(() => {
-        return { promise: jest.fn() }
-      })
-    }
-  })
-}))
-
-const helper = require('../src/helper')
+import helper = require('../src/helper')
 
 const SERVICE_NAME = 'TEST-SERVICE'
 
@@ -384,12 +354,13 @@ test('test replication role with prefix override', async () => {
 
   expect(replicationConfigMap.size).toBe(2)
 
-  expect(replicationConfigMap.get('my-bucket-eu-west-1').role).toEqual(`${prefix}-eu-west-1-s3-rep-role`)
-  expect(replicationConfigMap.get('my-bucket-eu-central-1').role).toEqual(`${prefix}-eu-central-1-s3-rep-role`)
+  expect(replicationConfigMap.get('my-bucket-eu-west-1')?.role).toEqual(`${prefix}-eu-west-1-s3-rep-role`)
+  expect(replicationConfigMap.get('my-bucket-eu-central-1')?.role).toEqual(`${prefix}-eu-central-1-s3-rep-role`)
 })
 
-function createServerlessContext (singleDirection, bidirectional, replicationRolePrefixOverride) {
+function createServerlessContext (singleDirection: boolean, bidirectional: boolean, replicationRolePrefixOverride?: string) {
   return {
+    configSchemaHandler: { defineCustomProperties: jest.fn() },
     service: {
       provider: {
         region: 'eu-west-1'
@@ -403,18 +374,14 @@ function createServerlessContext (singleDirection, bidirectional, replicationRol
         }
       }
     },
-    cli: {
-      log: (str) => {
-        console.log(str)
-      }
-    },
+    cli: { log: jest.fn() },
     getProvider: () => ({
-      getCredentials: () => {}
+      region: 'eu-west-1', getCredentials: () => ({ accessKeyId: 'test', secretAccessKey: 'test' })
     })
   }
 }
 
-function createSingleDirectionReplicationConfig () {
+function createSingleDirectionReplicationConfig (): import('../src/types').Route[] {
   return [
     {
       sourceBucket: { 'eu-west-1': 'my-bucket-eu-west-1' },
@@ -432,7 +399,7 @@ function createSingleDirectionReplicationConfig () {
   ]
 }
 
-function createBidirectionalReplicationConfig () {
+function createBidirectionalReplicationConfig (): import('../src/types').Bucket[] {
   return [
     { 'eu-west-1': 'my-bucket-eu-west-1' },
     { 'eu-central-1': 'my-bucket-eu-central-1' },

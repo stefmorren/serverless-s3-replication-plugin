@@ -1,0 +1,9 @@
+custom:
+  s3ReplicationPlugin:
+    singleDirectionReplication:
+      - sourceBucket:
+          eu-west-1: my-bucket-jlsadjklsd-eu-west-1
+        targetBuckets:
+          - eu-west-2: my-bucket-jlsadjklsd-eu-west-2
+          - eu-west-1: my-bucket-jlsadjklsd-sec-eu-west-1
+    replicationRolePrefixOverride: "my-prefix"
